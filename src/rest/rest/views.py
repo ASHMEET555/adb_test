@@ -3,6 +3,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 import json, logging, os
+from datetime import datetime
 from pymongo import MongoClient
 
 mongo_uri = 'mongodb://' + os.environ["MONGO_HOST"] + ':' + os.environ["MONGO_PORT"]
@@ -34,5 +35,20 @@ class TodoListView(APIView):
 
     def post(self, request):
         # Implement this method - accept a todo item in a mongo collection, persist it using db instance above.
-        return Response({}, status=status.HTTP_200_OK)
+        # The JSON body must include a non-blank description. Spaces alone are rejected.
+        description = request.data.get("description")
+        if not isinstance(description, str) or not description.strip():
+            return Response(
+                {"error": "description is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Store the trimmed text and the creation time, then return the saved row.
+        description = description.strip()
+        document = {
+            "description": description,
+            "created_at": datetime.utcnow(),
+        }
+        db["todos"].insert_one(document)
+        return Response(serialize_todo(document), status=status.HTTP_201_CREATED)
 
