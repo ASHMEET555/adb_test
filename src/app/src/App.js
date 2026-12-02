@@ -1,14 +1,46 @@
+import { useEffect, useState } from 'react';
 import './App.css';
-import logo from './logo.svg';
 
+const TODOS_URL = 'http://localhost:8000/todos/';
 
 export function App() {
+  const [todos, setTodos] = useState([]);
+
+  useEffect(() => {
+    let ignore = false;
+
+    fetch(TODOS_URL)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Failed to load todos');
+        }
+        return response.json();
+      })
+      .then((items) => {
+        if (!ignore) {
+          setTodos(items);
+        }
+      })
+      .catch(() => {
+        if (!ignore) {
+          setTodos([]);
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
   return (
     <div className="App">
       <div>
         <h1>List of TODOs</h1>
-        <li>Learn Docker</li>
-        <li>Learn React</li>
+        <ul>
+          {todos.map((todo) => (
+            <li key={todo.id}>{todo.description}</li>
+          ))}
+        </ul>
       </div>
       <div>
         <h1>Create a ToDo</h1>
