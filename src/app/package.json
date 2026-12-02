@@ -23,6 +23,9 @@
       "react-app/jest"
     ]
   },
+  "resolutions": {
+    "postcss-safe-parser/postcss": "8.5.34"
+  },
   "browserslist": {
     "production": [
       ">0.2%",

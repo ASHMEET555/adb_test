@@ -16,6 +16,8 @@ services:
     build: .
     container_name: app
     command: bash -c "cd /src/app && yarn install && yarn start"
+    environment:
+      - NODE_OPTIONS=--openssl-legacy-provider
     ports:
       - "3000:3000"
     volumes:
