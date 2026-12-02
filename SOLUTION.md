@@ -47,15 +47,17 @@ The implementation was deliberately completed layer by layer: first the database
 The application follows a simple three-tier flow:
 
 ```mermaid
-flowchart TB
+flowchart LR
     Browser["Browser"]
 
     subgraph Docker["Docker Compose"]
+        direction LR
         subgraph App["app container"]
             React["React 17<br/>Development Server :3000"]
         end
 
         subgraph API["api container"]
+            direction TB
             Django["Django REST API :8000"]
             PyMongo["PyMongo Client"]
             Django --> PyMongo
@@ -65,11 +67,11 @@ flowchart TB
             Mongo[("MongoDB 4.4<br/>test_db.todos")]
         end
 
+        React -->|"HTTP GET / POST"| Django
         PyMongo -->|"mongodb://mongo:27017"| Mongo
     end
 
     Browser -->|"localhost:3000"| React
-    React -->|"HTTP GET / POST"| Django
 
     HostSrc[("Host src/")]
     HostDB[("Host src/db/")]
