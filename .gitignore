@@ -1,0 +1,5 @@
+src/db/
+src/rest/mydatabase
+**/__pycache__/
+*.pyc
+src/app/.eslintcache
